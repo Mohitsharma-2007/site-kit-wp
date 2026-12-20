@@ -69,7 +69,6 @@ describe( 'TypicalTotalVisitors', () => {
 	it.each( [
 		[ 1200, 1000, '+20%' ],
 		[ 1000, 1200, '-16.7%' ],
-		[ 1000, 1000, '0%' ],
 	] )(
 		'should render %s visits against a previous %s as %s',
 		( current, previous, expected ) => {
@@ -80,6 +79,19 @@ describe( 'TypicalTotalVisitors', () => {
 			expect( getByText( expected ) ).toBeInTheDocument();
 		}
 	);
+
+	it( 'should show "No change" instead of "0%" when both totals are equal', () => {
+		const { getByText, queryByText } = render(
+			<TypicalTotalVisitors
+				totalVisits={ { current: 1000, previous: 1000 } }
+			/>
+		);
+
+		expect( getByText( 'No change' ) ).toHaveClass(
+			'googlesitekit-change-badge--zero'
+		);
+		expect( queryByText( '0%' ) ).not.toBeInTheDocument();
+	} );
 
 	it( 'should render the figure and no badge when the previous total is zero', () => {
 		const { container, getByText, queryByText } = render(
@@ -125,8 +137,8 @@ describe( 'TypicalTotalVisitors', () => {
 		expect( getByText( 'Vs. prev. 1 day' ) ).toBeInTheDocument();
 	} );
 
-	it( 'should render zero and a zero badge when both totals are zero', () => {
-		const { container } = render(
+	it( 'should render zero and a "No change" badge when both totals are zero', () => {
+		const { container, getByText } = render(
 			<TypicalTotalVisitors totalVisits={ { current: 0, previous: 0 } } />
 		);
 
@@ -135,9 +147,9 @@ describe( 'TypicalTotalVisitors', () => {
 				'.googlesitekit-traffic-overview__total-visits-figure'
 			)
 		).toHaveTextContent( /^0$/ );
-		expect(
-			container.querySelector( '.googlesitekit-change-badge' )
-		).toHaveTextContent( '0%' );
+		expect( getByText( 'No change' ) ).toHaveClass(
+			'googlesitekit-change-badge--zero'
+		);
 	} );
 
 	it.each( [ 1000, 0 ] )(
